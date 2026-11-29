@@ -97,9 +97,9 @@ Completed development identified before the November 17, 2026 transition to 1.3:
 
 **Future releases:** Keep the remaining 1.5.0 feature backlog separate.
 
-## 1.5.0 - [INSERT NAME]
+## 1.5.0 - [Portfolio Refinement]
 
-**Initial release scope — 1.5.0 (in development).** The portfolio refinement is implemented and staged on Updates; the remaining feature backlog is not yet complete.
+**Initial release scope — 1.5.0 (release candidate).** The portfolio refinement is implemented and staged on Updates. Production promotion remains pending browser acceptance and maintainer approval.
 
 - [x] **Portfolio refinement and progressive project disclosure** — consolidate the refinement branch into Updates.
   - [x] Streamline the homepage, retain the AI-focused hero copy, and add Selected Work with demo links and direct navigation to expanded project cards; preserve the active category tab.
@@ -114,9 +114,17 @@ Completed development identified before the November 17, 2026 transition to 1.3:
   - [x] Validate JavaScript syntax and project data; earlier simulated disclosure and scroll tests passed.
   - [ ] Perform browser acceptance testing: desktop/mobile layout, actual fade/height/scroll transitions, rapid toggles, reduced motion, keyboard focus, glossary tooltips, galleries, demo links, and self-demo alert. Confirm no regression in existing Easter eggs or navigation.
 
-**Next item:** Complete the portfolio refinement browser acceptance test above before continuing the remaining 1.5.0 feature backlog.
+- [x] Align the release header, name and changed asset cache identifiers with 1.5.0 — Portfolio Refinement (November 28, 2026).
+- [x] Pre-merge source checks: all homepage-linked JavaScript files parse; HTML and project asset references exist; project data and demo destinations preserved; simulated open/close, rapid toggles, immediate navigation, reduced-motion behavior and MCP/Mcp tooltip placement pass.
+- [ ] Approve the visual browser acceptance test and promote Updates to main; verify production deployment.
 
-**Remaining feature backlog:**
+**Next item:** Complete browser acceptance testing and approve production promotion.
+
+**Post-release hotfixes:** None yet. Reserve `1.5.1`, `1.5.2`, etc. for fixes after 1.5.0 is released.
+
+## Deferred feature backlog — future release (version and name TBD)
+
+These planned items are not prerequisites for the 1.5.0 portfolio refinement release; retain their existing acceptance criteria.
 
 - [ ] Add the RickRoll Easter egg with the activation key `JackRoll`.
 - [ ] Improve accessible mobile navigation without changing the existing desktop-inspired visual design.
@@ -165,8 +173,6 @@ Completed development identified before the November 17, 2026 transition to 1.3:
   - [ ] Provide clear controls for closing or interrupting Easter eggs.
   - [ ] Ensure the mobile Easter egg system does not interfere with normal website navigation.
   - [ ] **Acceptance criteria:** Mobile users can activate, watch, and close every supported Easter egg without a keyboard. All animations work correctly on mobile, and desktop Easter egg behavior remains unchanged.
-
-**Post-release hotfixes:** None yet. Reserve `1.5.1`, `1.5.2`, etc. for fixes after 1.5.0 is released.
 
 ---
 *Historical entries are reconstructed from representative commits, not a complete commit-by-commit audit. The 1.1 and 1.2 names and the 1.3 name were read from historical `index.html` version headers. The historical 1.1 and 1.2 entries retain their prior numbering. Beginning with 1.3.0, feature checklist entries are grouped under the initial release; patch numbers are reserved for subsequent hotfixes.*
