@@ -1099,8 +1099,8 @@ function createProjectDisclosure(project, card, previews) {
     const timing = {
         preview: 420,
         height: 620,
-        cell: 340,
-        stagger: 340,
+        cell: 160,
+        stagger: 150,
         easing: "cubic-bezier(.25,.7,.25,1)"
     };
 
