@@ -1192,9 +1192,17 @@ function createProjectDisclosure(project, card, previews) {
         ));
     }
 
+    function scrollToProjectTop(reducedMotion = false) {
+        // Use the existing workspace navigation, keeping the project's category active.
+        if (card.getClientRects().length && typeof scrollToSection === "function") {
+            scrollToSection(card.id, reducedMotion ? 0 : 650);
+        }
+    }
+
     async function transition(open, token) {
         updateLabel(open);
         if (typeof closePortfolioGlossary === "function") closePortfolioGlossary();
+        if (!open) scrollToProjectTop();
         if (!open && body.contains(document.activeElement)) toggle.focus({ preventScroll: true });
         if (open && previews.some(preview => preview.contains(document.activeElement))) {
             toggle.focus({ preventScroll: true });
@@ -1254,10 +1262,13 @@ function createProjectDisclosure(project, card, previews) {
 
     function setExpanded(open, animate = true) {
         requested = open;
-        if (!animate || window.matchMedia("(prefers-reduced-motion: reduce)").matches || !card.animate) {
+        const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        if (!animate || reducedMotion || !card.animate) {
+            const wasExpanded = expanded || running;
             ++generation;
             running = false;
             settle(open);
+            if (!open && wasExpanded) scrollToProjectTop(reducedMotion);
             return;
         }
         void runTransitions();

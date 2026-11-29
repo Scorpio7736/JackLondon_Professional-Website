@@ -678,7 +678,8 @@ function moveTabIndicator(
    ========================================= */
 
 function scrollToSection(
-    sectionId
+    sectionId,
+    duration = 500
 ) {
 
     const section =
@@ -745,7 +746,7 @@ function scrollToSection(
     animateWorkspaceScroll(
         startScroll,
         finalTarget,
-        500,
+        duration,
         activeSectionId
     );
 
@@ -783,7 +784,7 @@ function animateWorkspaceScroll(
 
 
     if (
-        Math.abs(distance) < 1
+        duration <= 0 || Math.abs(distance) < 1
     ) {
 
         workspaceContent.scrollTop =
