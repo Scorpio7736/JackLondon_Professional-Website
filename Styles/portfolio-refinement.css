@@ -173,7 +173,7 @@
     border-right: 2px solid currentColor;
     border-bottom: 2px solid currentColor;
     transform: rotate(45deg);
-    transition: transform 280ms cubic-bezier(.2,.75,.25,1);
+    transition: transform 620ms cubic-bezier(.25,.7,.25,1);
 }
 .project-details-toggle[aria-expanded="true"]::after {
     transform: rotate(225deg);
@@ -181,7 +181,21 @@
 .project-details-body {
     display: flow-root;
 }
-.project-details-body.is-animating {
+/* During height interpolation, keep the footer attached to the bottom
+   and clip the invisible incoming content to the current card height. */
+.project-card.is-disclosure-animating {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+.project-card.is-disclosure-animating .project-card-header,
+.project-card.is-disclosure-animating .project-card-footer {
+    flex-shrink: 0;
+}
+.project-card.is-disclosure-animating .project-details:not([hidden]),
+.project-card.is-disclosure-animating .project-stack-row:not([hidden]) {
+    flex: 1 1 auto;
+    min-height: 0;
     overflow: hidden;
 }
 .project-details .project-inner-grid {

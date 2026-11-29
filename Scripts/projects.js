@@ -1035,10 +1035,7 @@ function createProjectCard(
         footer.appendChild(createProjectLinks(project));
     }
 
-    const disclosure = createProjectDisclosure(project, open => {
-        description.hidden = open;
-        stackRow.hidden = open;
-    });
+    const disclosure = createProjectDisclosure(project, card, [description, stackRow]);
     footer.appendChild(disclosure.toggle);
     card.append(stackRow, disclosure.details, footer);
 
@@ -1076,7 +1073,7 @@ function createProjectTechnologyCell(technologies, terms = [], preview = false) 
     return cell;
 }
 
-function createProjectDisclosure(project, onExpandedChange = () => {}) {
+function createProjectDisclosure(project, card, previews) {
     const details = document.createElement("div");
     details.className = "project-details";
     details.id = projectCardId(project) + "-details";
@@ -1094,8 +1091,18 @@ function createProjectDisclosure(project, onExpandedChange = () => {}) {
     details.appendChild(body);
 
     let initialized = false;
-    let animation = null;
     let expanded = false;
+    let requested = false;
+    let running = false;
+    let generation = 0;
+    const activeAnimations = new Set();
+    const timing = {
+        preview: 420,
+        height: 620,
+        cell: 340,
+        stagger: 340,
+        easing: "cubic-bezier(.25,.7,.25,1)"
+    };
 
     function initialize() {
         if (initialized) return;
@@ -1128,49 +1135,137 @@ function createProjectDisclosure(project, onExpandedChange = () => {}) {
     function updateLabel(open) {
         label.textContent = open ? "Show Less" : "Learn More";
         toggle.setAttribute("aria-expanded", String(open));
-        onExpandedChange(open);
     }
 
-    function setExpanded(open, animate = true) {
-        if (expanded === open && !animation) return;
-        const startHeight = details.hidden ? 0 : body.getBoundingClientRect().height;
-        const startOpacity = details.hidden ? 0 : Number(getComputedStyle(body).opacity);
-        if (animation) {
-            animation.cancel();
-            animation = null;
+    function cells() {
+        return [...body.querySelectorAll(".project-inner-grid > .project-inner-cell")];
+    }
+
+    function cancelAnimations() {
+        for (const animation of activeAnimations) animation.cancel();
+        activeAnimations.clear();
+    }
+
+    function settle(open) {
+        cancelAnimations();
+        card.classList.remove("is-disclosure-animating");
+        if (open) initialize();
+        if (!open && body.contains(document.activeElement)) {
+            toggle.focus({ preventScroll: true });
+        }
+        for (const preview of previews) {
+            preview.hidden = open;
+            preview.style.removeProperty("opacity");
+            preview.inert = open;
+        }
+        details.hidden = !open;
+        details.inert = !open;
+        for (const cell of cells()) {
+            cell.style.removeProperty("opacity");
         }
         expanded = open;
         updateLabel(open);
-        if (open) {
-            details.hidden = false;
-            initialize();
-        } else if (body.contains(document.activeElement)) {
-            toggle.focus({ preventScroll: true });
-        }
-        if (!animate || window.matchMedia("(prefers-reduced-motion: reduce)").matches || !body.animate) {
-            details.hidden = !open;
-            body.classList.remove("is-animating");
-            return;
-        }
-        body.classList.add("is-animating");
-        const endHeight = open ? body.scrollHeight : 0;
-        const running = body.animate([
-            { height: startHeight + "px", opacity: startOpacity },
-            { height: endHeight + "px", opacity: open ? 1 : 0 }
-        ], { duration: 280, easing: "cubic-bezier(.2,.75,.25,1)", fill: "both" });
-        animation = running;
-        running.onfinish = () => {
-            if (animation !== running) return;
-            animation = null;
-            details.hidden = !open;
-            running.cancel();
-            body.classList.remove("is-animating");
-        };
     }
 
-    toggle.addEventListener("click", () => setExpanded(!expanded));
+    async function play(element, frames, duration, delay = 0) {
+        const animation = element.animate(frames, {
+            duration, delay, easing: timing.easing, fill: "both"
+        });
+        activeAnimations.add(animation);
+        try {
+            await animation.finished;
+        } catch {
+            // Cancellation is expected when an immediate navigation supersedes a transition.
+        }
+        return animation;
+    }
 
-    // Open immediately when navigating from Home, before scrolling to the card.
+    function release(animation) {
+        animation.cancel();
+        activeAnimations.delete(animation);
+    }
+
+    async function fade(elements, from, to, duration, stagger = 0) {
+        // Keep the final opacity until the layout has been swapped or settled.
+        return Promise.all(elements.map((element, index) =>
+            play(element, [{ opacity: from }, { opacity: to }], duration, index * stagger)
+        ));
+    }
+
+    async function transition(open, token) {
+        updateLabel(open);
+        if (typeof closePortfolioGlossary === "function") closePortfolioGlossary();
+        if (!open && body.contains(document.activeElement)) toggle.focus({ preventScroll: true });
+        if (open && previews.some(preview => preview.contains(document.activeElement))) {
+            toggle.focus({ preventScroll: true });
+        }
+        for (const preview of previews) preview.inert = true;
+        details.inert = true;
+
+        // First fade the content that is about to disappear.
+        const outgoing = open ? previews : cells().reverse();
+        const faded = await fade(outgoing, 1, 0, open ? timing.preview : timing.cell,
+            open ? 0 : 90);
+        if (token !== generation) return;
+        const startHeight = card.offsetHeight;
+
+        // Swap content invisibly, then measure the natural destination height.
+        if (open) initialize();
+        const incoming = open ? cells() : previews;
+        for (const element of incoming) element.style.opacity = "0";
+        for (const preview of previews) preview.hidden = open;
+        details.hidden = !open;
+        for (const animation of faded) release(animation);
+
+        const endHeight = card.offsetHeight;
+        card.classList.add("is-disclosure-animating");
+        const resizing = await play(card, [
+            { height: startHeight + "px" },
+            { height: endHeight + "px" }
+        ], timing.height);
+        if (token !== generation) return;
+        card.classList.remove("is-disclosure-animating");
+        release(resizing);
+
+        // The box is fully open before any expanded cell becomes visible.
+        // Each cell finishes fading in before the next starts.
+        const revealed = await fade(incoming, 0, 1, open ? timing.cell : timing.preview,
+            open ? timing.stagger : 0);
+        if (token !== generation) return;
+        for (const element of incoming) element.style.removeProperty("opacity");
+        for (const animation of revealed) release(animation);
+        settle(open);
+    }
+
+    async function runTransitions() {
+        if (running) return;
+        running = true;
+        const token = ++generation;
+        try {
+            while (token === generation && expanded !== requested) {
+                await transition(requested, token);
+            }
+        } catch {
+            if (token === generation) settle(requested);
+        } finally {
+            if (token === generation) running = false;
+        }
+    }
+
+    function setExpanded(open, animate = true) {
+        requested = open;
+        if (!animate || window.matchMedia("(prefers-reduced-motion: reduce)").matches || !card.animate) {
+            ++generation;
+            running = false;
+            settle(open);
+            return;
+        }
+        void runTransitions();
+    }
+
+    toggle.addEventListener("click", () => setExpanded(!requested));
+
+    // Home navigation opens immediately, even if a disclosure is mid-transition.
     details.addEventListener("project:expand", () => setExpanded(true, false));
     return { details, toggle };
 }
