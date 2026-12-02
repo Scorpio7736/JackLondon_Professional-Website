@@ -106,11 +106,14 @@ const projects = [
         featured:
             true,
 
-        status: "Demo available",
-        summary: "A workforce scheduling and management application for employee availability, days off, staff records and operational workflows.",
+        status: 
+            "Demo available",
+        
+        summary: 
+            "A workforce scheduling and management application for employee availability, days off, staff records and operational workflows.",
 
         description:
-            "A workforce scheduling and management application designed to organize employee availability, schedules, days off, staff information, and operational workflows. An interactive browser demo lets visitors explore representative scheduling and staff management features using fictional data.",
+            "A workforce scheduling and management application designed to organize employee availability, schedules, days off, staff information, and operational workflows. The application features a comprehensive command-line interface (CLI) backend, enabling AI agents and automation systems to interact with its functionality without relying on the graphical interface. An interactive browser demo lets visitors explore representative scheduling and staff management features using fictional data.",
 
         technologies: [
             "C#",
@@ -124,7 +127,10 @@ const projects = [
             "Structuring a multi-view WPF application around workforce management requirements.",
             "Integrating SQL Server persistence for employee and scheduling data.",
             "Designing reusable scheduling and employee-management workflows.",
-            "Applying validation and data-handling techniques to real operational requirements."
+            "Applying validation and data-handling techniques to real operational requirements.",
+            "Designing command-line interfaces that expose application functionality to AI agents and external automation systems.",
+            "Separating business logic from graphical interfaces to support reusable, programmatically accessible backend services.",
+            "Understanding the architectural requirements of software designed for both human users and autonomous agents."
         ],
 
         images: [
@@ -132,6 +138,7 @@ const projects = [
             "Images/ProjectScreenshots/SCV2/Promo_SCV2_2.png",
             "Images/ProjectScreenshots/SCV2/Promo_SCV2_3.png",
             "Images/ProjectScreenshots/SCV2/Promo_SCV2_4.png",
+            "Images/ProjectScreenshots/SCV2/Promo_SCV2_5.png",
         ],
 
         repoLink:
