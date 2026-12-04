@@ -275,7 +275,7 @@ const projects = [
         featured:
             false,
 
-        status: "Mobile project",
+        status: "Demo available",
         summary: "A SwiftUI app for simulating Magic: The Gathering booster packs and managing card collections across profiles.",
 
         description:
@@ -305,7 +305,7 @@ const projects = [
             "https://github.com/Scorpio7736/MTG-Pack-Opener",
 
         demoLink:
-            null
+            "https://mtg.daviddesing.website/"
     },
 
 
