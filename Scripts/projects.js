@@ -139,6 +139,7 @@ const projects = [
             "Images/ProjectScreenshots/SCV2/Promo_SCV2_3.png",
             "Images/ProjectScreenshots/SCV2/Promo_SCV2_4.png",
             "Images/ProjectScreenshots/SCV2/Promo_SCV2_5.png",
+            "Images/ProjectScreenshots/SCV2/Promo_SCV2_6.png",
         ],
 
         repoLink:
