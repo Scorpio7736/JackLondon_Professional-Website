@@ -236,7 +236,7 @@ const education = [
             "Expected Graduation",
 
         graduation:
-            "May 2027",
+            "December 2027",
 
         description:
             "Pursuing a Computer Science degree with an emphasis in Software Engineering, focused on practical application development, software design, databases, and modern development technologies. Coursework and personal projects have provided hands-on experience developing desktop, mobile, web, and database-driven applications."
