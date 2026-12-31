@@ -69,7 +69,8 @@
     width: 100%;
     height: 100%;
     object-fit: cover;
-    object-position: center;
+    /* Keep the SkyPark portrait's headroom when cropping to the 4:5 frame. */
+    object-position: center top;
 }
 
 @media (max-width: 950px) {
